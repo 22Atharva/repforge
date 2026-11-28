@@ -200,6 +200,50 @@ export async function removeFoodFromMeal(req, res) {
   res.json(nutrition)
 }
 
+export async function updateFoodServings(req, res) {
+  const { date, mealName, foodIndex, servings } = req.body
+  if (!date || !mealName || foodIndex === undefined || servings === undefined) {
+    return res.status(400).json({ message: 'date, mealName, foodIndex, servings required' })
+  }
+  if (servings < 0.5) {
+    return res.status(400).json({ message: 'Servings must be at least 0.5' })
+  }
+
+  const nutrition = await DailyNutrition.findOne({ userId: req.user._id, date: new Date(date) })
+  if (!nutrition) return res.status(404).json({ message: 'Daily nutrition not found' })
+
+  const meal = nutrition.meals.find(m => m.name === mealName)
+  if (!meal || !meal.foods[foodIndex]) return res.status(404).json({ message: 'Food entry not found' })
+
+  const food = meal.foods[foodIndex]
+  const ratio = servings / food.servings
+
+  food.servings = servings
+  food.calories = Math.round(food.calories * ratio)
+  food.protein = Math.round(food.protein * ratio * 10) / 10
+  food.carbs = Math.round(food.carbs * ratio * 10) / 10
+  food.fat = Math.round(food.fat * ratio * 10) / 10
+
+  // Recalculate meal totals
+  meal.totals = meal.foods.reduce((acc, f) => ({
+    calories: acc.calories + f.calories,
+    protein: acc.protein + f.protein,
+    carbs: acc.carbs + f.carbs,
+    fat: acc.fat + f.fat,
+  }), { calories: 0, protein: 0, carbs: 0, fat: 0 })
+
+  // Recalculate daily totals
+  nutrition.dailyTotals = nutrition.meals.reduce((acc, m) => ({
+    calories: acc.calories + m.totals.calories,
+    protein: acc.protein + m.totals.protein,
+    carbs: acc.carbs + m.totals.carbs,
+    fat: acc.fat + m.totals.fat,
+  }), { calories: 0, protein: 0, carbs: 0, fat: 0 })
+
+  await nutrition.save()
+  res.json(nutrition)
+}
+
 // ============ WATER INTAKE ============
 
 export async function getWaterIntake(req, res) {

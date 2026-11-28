@@ -361,7 +361,7 @@ export default function Exercises() {
           {/* Pagination */}
           {pagination.pages > 1 && (
             <motion.div
-              className="flex items-center justify-between mt-6 pt-5 border-t border-border"
+              className="flex items-center justify-between mt-8 pt-6 border-t border-border"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.4 }}
@@ -369,24 +369,22 @@ export default function Exercises() {
               <motion.div className="text-sm text-text-muted">
                 Page {pagination.page} of {pagination.pages} — {pagination.total} exercises
               </motion.div>
-              <motion.div className="flex gap-2" variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.05 } } }} initial="hidden" animate="visible">
+              <motion.div className="flex gap-3" variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.05 } } }} initial="hidden" animate="visible">
                 <motion.button
-                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  onClick={() => setPage(prev => Math.max(1, prev - 1))}
                   disabled={pagination.page === 1}
                   className="btn btn-secondary btn-sm"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  disabled={pagination.page === 1}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </motion.button>
                 <motion.button
-                  onClick={() => setPage(p => Math.min(pagination.pages, p + 1))}
+                  onClick={() => setPage(prev => Math.min(pagination.pages, prev + 1))}
                   disabled={pagination.page === pagination.pages}
                   className="btn btn-secondary btn-sm"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  disabled={pagination.page === pagination.pages}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </motion.button>

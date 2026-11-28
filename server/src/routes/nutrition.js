@@ -1,6 +1,6 @@
 import express from 'express'
 import { listFoods, getFood, createFood, updateFood, deleteFood } from '../controllers/nutritionController.js'
-import { getDailyNutrition, upsertDailyNutrition, addFoodToMeal, removeFoodFromMeal } from '../controllers/nutritionController.js'
+import { getDailyNutrition, upsertDailyNutrition, addFoodToMeal, removeFoodFromMeal, updateFoodServings } from '../controllers/nutritionController.js'
 import { getWaterIntake, upsertWaterIntake, addWaterEntry, removeWaterEntry } from '../controllers/nutritionController.js'
 import { authenticate } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
@@ -22,6 +22,7 @@ router.get('/daily', getDailyNutrition)
 router.post('/daily', validate(dailyNutritionSchema), upsertDailyNutrition)
 router.post('/daily/meal', addFoodToMeal)
 router.delete('/daily/meal', removeFoodFromMeal)
+router.patch('/daily/meal/servings', updateFoodServings)
 
 // ============ WATER INTAKE ============
 router.get('/water', getWaterIntake)

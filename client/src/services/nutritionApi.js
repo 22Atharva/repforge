@@ -11,6 +11,7 @@ export const nutritionApi = {
   upsertDailyNutrition: (data) => api.post('/nutrition/daily', data),
   addFoodToMeal: (data) => api.post('/nutrition/daily/meal', data),
   removeFoodFromMeal: (data) => api.delete('/nutrition/daily/meal', { data }),
+  updateFoodServings: (data) => api.patch('/nutrition/daily/meal/servings', data),
 
   // Water
   getWaterIntake: (date) => api.get('/nutrition/water', { params: { date } }),
