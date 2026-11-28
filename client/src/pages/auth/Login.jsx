@@ -53,8 +53,6 @@ export default function Login() {
     register,
     handleSubmit,
     formState: { errors },
-    watch,
-    setValue,
   } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -76,7 +74,7 @@ export default function Login() {
 
   return (
     <motion.div
-      className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
+      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden"
       style={{ backgroundColor: 'var(--color-bg)' }}
       variants={containerVariants}
       initial="hidden"
@@ -134,13 +132,13 @@ export default function Login() {
       </motion.div>
 
       <motion.div
-        className="relative w-full max-w-md"
+        className="relative w-full max-w-[440px]"
         initial={{ opacity: 0, scale: 0.92, y: 40 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 280, damping: 22, delay: 0.1 }}
       >
         {/* Header */}
-        <motion.div className="text-center mb-10" variants={itemVariants} custom={0}>
+        <motion.div className="text-center mb-8" variants={itemVariants} custom={0}>
           <motion.div
             className="relative inline-flex items-center justify-center mb-6 mx-auto"
             style={{
@@ -188,9 +186,9 @@ export default function Login() {
                 <h1
                   style={{
                     fontFamily: 'var(--font-display)',
-                    fontSize: 'clamp(2.25rem, 5vw, 3rem)',
+                    fontSize: 'clamp(2rem, 5vw, 2.75rem)',
                     fontWeight: 300,
-                    lineHeight: 1.1,
+                    lineHeight: 1.2,
                     letterSpacing: '-0.03em',
                     color: 'var(--color-text)',
                     marginTop: 'var(--spacing-md)',
@@ -198,7 +196,7 @@ export default function Login() {
                 >
                   Welcome back
                 </h1>
-                <p className="text-text-muted" style={{ fontSize: '1.1rem', marginTop: 'var(--spacing-sm)', maxWidth: '35ch', marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.6 }}>
+                <p className="text-text-muted" style={{ fontSize: '1.0625rem', marginTop: 'var(--spacing-sm)', maxWidth: '40ch', marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.6 }}>
                   Sign in to continue your training journey
                 </p>
               </motion.div>
@@ -211,7 +209,7 @@ export default function Login() {
           {!success && (
             <motion.div
               key="form"
-              className="card-elevated p-6 sm:p-8 lg:p-10"
+              className="card-elevated p-6 sm:p-8"
               variants={formVariants}
               initial="hidden"
               animate="visible"
@@ -219,7 +217,7 @@ export default function Login() {
               transition={{ duration: 0.5 }}
             >
               <motion.div
-                className="space-y-5"
+                className="space-y-6"
                 variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.1 } } }}
                 initial="hidden"
                 animate="visible"
@@ -252,18 +250,17 @@ export default function Login() {
                   )}
                 </AnimatePresence>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
                   {/* Email Field */}
                   <motion.div variants={itemVariants} custom={0}>
                     <label htmlFor="email" className="label">Email Address</label>
                     <div className="relative group">
-                      <motion.div
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim transition-colors group-has-[:focus]:text-accent"
-                        whileFocusWithin={{ scale: 1.15 }}
-                        transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                      <div
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim transition-colors group-has-[:focus]:text-accent pointer-events-none"
+                        style={{ zIndex: 10 }}
                       >
                         <Mail className="h-5 w-5" />
-                      </motion.div>
+                      </div>
                       <input
                         {...register('email')}
                         id="email"
@@ -296,23 +293,22 @@ export default function Login() {
 
                   {/* Password Field */}
                   <motion.div variants={itemVariants} custom={1}>
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
                       <label htmlFor="password" className="label">Password</label>
                       <Link
                         to="/forgot-password"
-                        className="text-sm font-medium text-accent hover:text-accent-hover transition-colors"
+                        className="text-sm font-medium text-accent hover:text-accent-hover transition-colors whitespace-nowrap"
                       >
                         Forgot password?
                       </Link>
                     </div>
                     <div className="relative group">
-                      <motion.div
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim transition-colors group-has-[:focus]:text-accent"
-                        whileFocusWithin={{ scale: 1.15 }}
-                        transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                      <div
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim transition-colors group-has-[:focus]:text-accent pointer-events-none"
+                        style={{ zIndex: 10 }}
                       >
                         <Lock className="h-5 w-5" />
-                      </motion.div>
+                      </div>
                       <input
                         {...register('password')}
                         id="password"
@@ -327,7 +323,7 @@ export default function Login() {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-text-dim hover:text-text transition-colors p-1"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-text-dim hover:text-text transition-colors p-1.5"
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                         whileHover={{ scale: 1.15 }}
                         whileTap={{ scale: 0.9 }}
@@ -353,8 +349,8 @@ export default function Login() {
                     </AnimatePresence>
                   </motion.div>
 
-                  {/* Remember Me & Submit */}
-                  <motion.div variants={itemVariants} custom={2} className="flex items-center justify-between">
+                  {/* Remember Me */}
+                  <motion.div variants={itemVariants} custom={2} className="flex items-center">
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
                         type="checkbox"
@@ -364,14 +360,15 @@ export default function Login() {
                     </label>
                   </motion.div>
 
+                  {/* Submit Button */}
                   <motion.button
                     type="submit"
                     disabled={loading}
-                    className="btn btn-primary w-full group relative overflow-hidden"
+                    className="btn btn-primary w-full group relative"
                     whileHover={{ scale: [1, 1.01, 1], y: [0, -2, 0] }}
                     whileTap={{ scale: 0.98 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-                    style={{ minHeight: '56px', fontSize: '1rem' }}
+                    style={{ minHeight: '56px', fontSize: '1rem', overflow: 'visible' }}
                   >
                     <span className="relative z-10 flex items-center justify-center gap-2">
                       {loading ? (
@@ -392,7 +389,7 @@ export default function Login() {
                         <>
                           <span>Sign in</span>
                           <motion.span
-                            className="relative"
+                            className="relative inline-flex"
                             animate={{ x: [0, 4, 0] }}
                             transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
                           >
