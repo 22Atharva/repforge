@@ -42,6 +42,62 @@ export default function Profile() {
     );
   }
 
+  if (!user) {
+    return (
+      <motion.div
+        className="min-h-screen flex items-center justify-center p-4"
+        style={{ backgroundColor: 'var(--color-bg)' }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+      >
+        <motion.div
+          className="text-center"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
+        >
+          <motion.div
+            className="relative inline-flex items-center justify-center mb-6 mx-auto"
+            style={{
+              width: '5.5rem',
+              height: '5.5rem',
+              borderRadius: '1.75rem',
+              background: 'linear-gradient(135deg, var(--color-accent), #c49638)',
+              boxShadow: 'var(--shadow-xl), 0 0 60px rgba(212, 168, 67, 0.3)',
+            }}
+            whileHover={{ scale: 1.03, rotate: 4 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+          >
+            <Dumbbell className="h-10 w-10" style={{ color: 'var(--color-bg)' }} />
+          </motion.div>
+          <h1 style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: 'clamp(2rem, 5vw, 2.75rem)',
+            fontWeight: 300,
+            lineHeight: 1.2,
+            letterSpacing: '-0.03em',
+            color: 'var(--color-text)',
+            marginTop: 'var(--spacing-md)',
+          }}>
+            Please sign in
+          </h1>
+          <p className="text-text-muted" style={{ fontSize: '1.0625rem', marginTop: 'var(--spacing-sm)', maxWidth: '40ch', marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.6 }}>
+            You need to be signed in to view your profile
+          </p>
+          <motion.button
+            onClick={() => window.location.href = '/login'}
+            className="btn btn-primary mt-8"
+            whileHover={{ scale: 1.02, y: -2 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            Go to Login
+          </motion.button>
+        </motion.div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div className="max-w-3xl mx-auto space-y-5xl" variants={containerVariants} initial="hidden" animate="visible">
       {/* Header */}
