@@ -4,7 +4,7 @@ import { format } from 'date-fns'
 import {
   Utensils, Droplets, Flame, TrendingUp, Target, ChevronLeft, ChevronRight,
   Plus, Apple, WheatOff, Drumstick, Zap, Droplet, CheckCircle, AlertTriangle,
-  BarChart2, PieChart, Activity, Sun, Moon, Settings, Trash2, X, Minus, Search, RotateCcw
+  BarChart2, PieChart, Activity, Sun, Moon, Settings, Trash2, X, Minus, Search, RotateCcw, Loader2
 } from 'lucide-react'
 import { nutritionApi } from '../../services/nutritionApi'
 import { useAuth } from '../../features/auth/hooks/useAuth'
@@ -115,7 +115,7 @@ function MacroCard({ label, value, target, unit, color, icon }) {
   )
 }
 
-function WaterTracker({ dailyTotal, target, onAddWater, onRemoveWater, entries = [] }) {
+function WaterTracker({ dailyTotal, target, onAddWater, onRemoveWater, entries = [], isLoading, isAdding, isRemoving }) {
   const percentage = target > 0 ? Math.min((dailyTotal / target) * 100, 100) : 0
   const liters = (dailyTotal / 1000).toFixed(1)
   const targetLiters = (target / 1000).toFixed(1)
@@ -168,11 +168,12 @@ function WaterTracker({ dailyTotal, target, onAddWater, onRemoveWater, entries =
           <motion.button
             key={amount}
             onClick={() => onAddWater(amount)}
-            className="py-2 px-3 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+            disabled={isAdding}
+            className="py-2 px-3 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
-            +{amount}ml
+            {isAdding && amount === 100 ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : `+${amount}ml`}
           </motion.button>
         ))}
       </div>
@@ -198,12 +199,13 @@ function WaterTracker({ dailyTotal, target, onAddWater, onRemoveWater, entries =
                 </span>
                 <motion.button
                   onClick={() => onRemoveWater(idx)}
-                  className="p-1 text-text-dim hover:text-error hover:bg-error/10 rounded transition-colors"
+                  disabled={isRemoving}
+                  className="p-1 text-text-dim hover:text-error hover:bg-error/10 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   whileHover={{ scale: 1.1, rotate: 6 }}
                   whileTap={{ scale: 0.9 }}
                   aria-label="Remove water entry"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  {isRemoving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                 </motion.button>
               </motion.div>
             ))}
@@ -339,7 +341,7 @@ function FoodSearchModal({ isOpen, onClose, onSelect, mealKey, searchQuery, setS
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -348,7 +350,7 @@ function FoodSearchModal({ isOpen, onClose, onSelect, mealKey, searchQuery, setS
       style={{ background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(8px)' }}
     >
       <motion.div
-        className="bg-bg-card rounded-2xl shadow-xl max-w-2xl w-full max-h-[80vh] overflow-hidden"
+        className="bg-bg-card rounded-2xl shadow-xl max-w-[440px] w-full max-h-[80vh] overflow-hidden"
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -383,7 +385,10 @@ function FoodSearchModal({ isOpen, onClose, onSelect, mealKey, searchQuery, setS
 
         <div className="max-h-96 overflow-y-auto">
           {isLoading ? (
-            <div className="p-8 text-center text-text-muted">Searching...</div>
+            <div className="p-8 text-center text-text-muted">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" style={{ color: 'var(--color-accent)' }} />
+              Searching...
+            </div>
           ) : foods?.foods?.length ? (
             <div className="divide-y divide-border">
               {foods.foods.map((food) => (
@@ -492,12 +497,12 @@ export default function NutritionDashboard() {
 
   const dateStr = format(selectedDate, 'yyyy-MM-dd')
 
-  const { data: dailyNutrition, isLoading: nutritionLoading } = useQuery({
+  const { data: dailyNutrition, isLoading: nutritionLoading, refetch: refetchNutrition } = useQuery({
     queryKey: ['dailyNutrition', dateStr],
     queryFn: () => nutritionApi.getDailyNutrition(dateStr),
   })
 
-  const { data: waterIntake, isLoading: waterLoading } = useQuery({
+  const { data: waterIntake, isLoading: waterLoading, refetch: refetchWater } = useQuery({
     queryKey: ['waterIntake', dateStr],
     queryFn: () => nutritionApi.getWaterIntake(dateStr),
   })
@@ -528,12 +533,18 @@ export default function NutritionDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['waterIntake', dateStr] })
     },
+    onError: (error) => {
+      console.error('Failed to add water:', error)
+    },
   })
 
   const removeWaterMutation = useMutation({
     mutationFn: (entryIndex) => nutritionApi.removeWaterEntry({ date: dateStr, entryIndex }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['waterIntake', dateStr] })
+    },
+    onError: (error) => {
+      console.error('Failed to remove water:', error)
     },
   })
 
@@ -555,32 +566,35 @@ export default function NutritionDashboard() {
     if (!dailyNutrition?.dailyTotals && !nutritionLoading) {
       upsertNutritionMutation.mutate({ meals: [], targets: { calories: 2000, protein: 150, carbs: 200, fat: 70 } })
     }
-    if (!waterIntake?.dailyTotal && !waterLoading) {
+    if (waterIntake?.dailyTotal === undefined && !waterLoading) {
       upsertWaterMutation.mutate({ entries: [], target: 2500 })
     }
   }, [dailyNutrition, waterIntake, nutritionLoading, waterLoading])
 
-  const handleAddFood = (mealKey, food, servings = 1) => {
+  const handleAddFood = useCallback((mealKey, food, servings = 1) => {
     addFoodMutation.mutate({ mealName: mealKey, foodId: food._id, servings })
-  }
+  }, [addFoodMutation])
 
-  const handleRemoveFood = (mealKey, index) => {
+  const handleRemoveFood = useCallback((mealKey, index) => {
     removeFoodMutation.mutate({ mealName: mealKey, foodIndex: index })
-  }
+  }, [removeFoodMutation])
 
-  const handleUpdateServings = (mealKey, index, servings) => {
+  const handleUpdateServings = useCallback((mealKey, index, servings) => {
     updateServingsMutation.mutate({ mealName: mealKey, foodIndex: index, servings })
-  }
+  }, [updateServingsMutation])
 
-  const handleAddWater = (amount) => {
+  const handleAddWater = useCallback((amount) => {
     addWaterMutation.mutate(amount)
-  }
+  }, [addWaterMutation])
 
-  const handleRemoveWater = (entryIndex) => {
+  const handleRemoveWater = useCallback((entryIndex) => {
     removeWaterMutation.mutate(entryIndex)
-  }
+  }, [removeWaterMutation])
 
   const targets = dailyNutrition?.targets || { calories: 2000, protein: 150, carbs: 200, fat: 70 }
+
+  const isAddingWater = addWaterMutation.isPending
+  const isRemovingWater = removeWaterMutation.isPending
 
   return (
     <motion.div
@@ -644,6 +658,9 @@ export default function NutritionDashboard() {
             onAddWater={handleAddWater}
             onRemoveWater={handleRemoveWater}
             entries={waterIntake?.entries || []}
+            isLoading={waterLoading}
+            isAdding={isAddingWater}
+            isRemoving={isRemovingWater}
           />
         </motion.div>
 

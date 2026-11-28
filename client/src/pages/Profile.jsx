@@ -1,10 +1,10 @@
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { User, Mail, Settings, Dumbbell, Target, LogOut, BarChart2, Flame, Trophy, Shield } from 'lucide-react';
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Profile() {
-  const { user, updateUser, logout } = useAuth();
+  const { user, updateUser, logout, loading } = useAuth();
   const [activeTab, setActiveTab] = useState('account');
 
   const tabs = [
@@ -22,6 +22,25 @@ export default function Profile() {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.34, 1.56, 0.64, 1] } },
   };
+
+  if (loading) {
+    return (
+      <motion.div
+        className="min-h-screen flex items-center justify-center"
+        style={{ backgroundColor: 'var(--color-bg)' }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+      >
+        <motion.div
+          className="relative w-12 h-12 animate-spin"
+          style={{ border: '2px solid transparent', borderTopColor: 'var(--color-accent)', borderRadius: '50%' }}
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+        />
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div className="max-w-3xl mx-auto space-y-5xl" variants={containerVariants} initial="hidden" animate="visible">
@@ -43,7 +62,7 @@ export default function Profile() {
             </motion.h1>
             <motion.p className="text-text-muted" style={{ fontSize: 'clamp(1rem, 1.5vw, 1.125rem)', marginTop: 'var(--spacing-md)', maxWidth: '45ch' }}>
               Manage your account, preferences, and fitness profile
-          </motion.p>
+            </motion.p>
           </div>
         </motion.div>
       </motion.section>
