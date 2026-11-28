@@ -11,9 +11,6 @@ import {
   Menu,
   X,
   Utensils,
-  Droplets,
-  Sun,
-  Moon,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -31,27 +28,12 @@ export default function Layout() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('theme');
-    if (saved) {
-      setTheme(saved);
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      setTheme('dark');
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('theme', theme);
-  }, [theme]);
 
   if (loading) {
     return (
@@ -62,7 +44,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--color-bg)' }}>
+    <div className="min-h-screen dark" style={{ backgroundColor: 'var(--color-bg)' }}>
       <header
         className="sticky top-0 z-50 w-full"
         style={{
@@ -125,18 +107,6 @@ export default function Layout() {
             </div>
 
             <div className="hidden md:flex md:items-center md:gap-3">
-              <button
-                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                className="relative p-2.5 rounded-xl bg-bg-card border border-border hover:bg-bg-card-hover hover:border-border-light transition-all duration-300"
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-5 w-5 text-accent" />
-                ) : (
-                  <Moon className="h-5 w-5 text-text-muted" />
-                )}
-              </button>
-
               {user ? (
                 <div className="flex items-center gap-3">
                   <div className="hidden sm:block px-4 py-2 text-sm font-medium text-text-muted">
